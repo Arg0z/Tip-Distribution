@@ -1,7 +1,7 @@
 // ==========================================================
 // 4b-clock.js - the clock window for picking a shift's Start or End time
 //
-// Each Start/End box has a small clock button. It opens a window with:
+// Each Start/End box (shifts, and an event's From/To) has a small clock button. It opens a window with:
 //   - two boxes at the top, [HH] : [MM], to type the hour (0-23) and minutes (0-59)
 //   - a round clock face to tap or drag on:
 //       hours:   outer ring 12, 1 ... 11 and inner ring 00, 13 ... 23 (24-hour clock);
@@ -23,26 +23,32 @@ const CLOCK_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke
 
 // ck = the window's state while it is open (null when closed):
 //   el = the Start/End box it was opened for, mode = 'h' (picking hours) or 'm' (minutes),
-//   H = hour 0-23, M = minutes 0-59
+//   H = hour 0-23, M = minutes 0-59, day = the day whose hours can be picked (null = any),
+//   commit = what OK does with the box (see openPicker)
 let ck=null;
 // The clock face, in drawing units (it is a 256 x 256 square scaled to fit):
 // centre, outer ring radius, inner ring radius (the 00/13-23 hours)
 const CX=128,CY=128,R_OUT=100,R_IN=64;
 const two=n=>String(n).padStart(2,'0');
 
-// openHours(): the hours (0-23) the selected day is open, e.g. open 10:00-01:00 ->
-// 10, 11 ... 23, 0, 1. The closing hour itself is included, so an end time can be picked.
-function openHours(){const d=day(),s=new Set();for(let h=d.open;h<=d.close;h++)s.add(h%24);return s}
+// openHours(): the hours (0-23) that can be picked: the hours the window's day is open, e.g.
+// open 10:00-01:00 -> 10, 11 ... 23, 0, 1 (the closing hour is included, so an end time can be
+// picked). With no day (an event without a Day yet), every hour can be picked.
+function openHours(){const d=ck&&ck.day,s=new Set();if(!d){for(let h=0;h<24;h++)s.add(h);return s}
+  for(let h=d.open;h<=d.close;h++)s.add(h%24);return s}
 
-// openPicker(el): open the window for time box el, starting from the time already in it
-// (or the opening time if the box can't be read)
-function openPicker(el){
-  const d=day(),t=fromTm(el.value),h=isNaN(t)?d.open:t;let H=Math.floor(h),M=Math.round((h-H)*60);
+// openPicker(el, o): open the window for time box el, starting from the time already in it
+// (or the opening time if the box can't be read). Options o (all optional):
+//   day    = the day whose opening hours can be picked (default: the selected day; null = any hour)
+//   title  = the window's title (default: "Start time – <name>" / "End time – <name>" for a shift)
+//   commit = what OK does with the box once the time is put in it (default: commitTime, for shifts)
+function openPicker(el,o={}){
+  const d=o.day!==undefined?o.day:day(),t=fromTm(el.value),h=isNaN(t)?(d?d.open:12):t;let H=Math.floor(h),M=Math.round((h-H)*60);
   if(M===60){H++;M=0}
-  ck={el,mode:'h',H:H%24,M};
-  const p=d.staff[+el.dataset.i];
-  $('clockTitle').textContent=(el.dataset.k==='s'?'Start':'End')+' time'+(p&&p.name.trim()?' – '+p.name.trim():'');
-  $('ckHint').textContent=`Open ${lbl(d.open)} – ${lbl(d.close)}. Times before 6:00 are after midnight.`;
+  ck={el,mode:'h',H:H%24,M,day:d,commit:o.commit||commitTime};
+  const p=o.title?null:day().staff[+el.dataset.i];
+  $('clockTitle').textContent=o.title||((el.dataset.k==='s'?'Start':'End')+' time'+(p&&p.name.trim()?' – '+p.name.trim():''));
+  $('ckHint').textContent=(d?`Open ${lbl(d.open)} – ${lbl(d.close)}. `:'')+'Times before 6:00 are after midnight.';
   $('clockWrap').hidden=false;
   showClock();
   $('ckH').focus();$('ckH').select();
@@ -114,7 +120,7 @@ $('ckM').addEventListener('input',()=>{const v=$('ckM').value.replace(/\D/g,''),
 ['ckH','ckM'].forEach(id=>$(id).addEventListener('blur',()=>{if(ck)showClock()}));
 
 // OK: put the time in the box and save it. Cancel: close without changing anything.
-function okPicker(){if(!ck)return;const el=ck.el,t=two(ck.H)+':'+two(ck.M);closePicker();el.value=t;commitTime(el);el.focus()}
+function okPicker(){if(!ck)return;const el=ck.el,commit=ck.commit,t=two(ck.H)+':'+two(ck.M);closePicker();el.value=t;commit(el);if(el.isConnected)el.focus()}
 function cancelPicker(){const el=closePicker();if(el)el.focus()}
 $('ckOk').addEventListener('click',okPicker);
 $('ckCancel').addEventListener('click',cancelPicker);

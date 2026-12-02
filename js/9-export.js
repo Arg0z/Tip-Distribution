@@ -166,7 +166,7 @@ function dayRows(i,r){
   // Events held this day (their Day set to this day): one settings row each, and two more
   // columns in the split table - H Events (each person's event tips) and I Total (G + H)
   const rep=dayReport(i,r),hasEv=rep.events.length>0,last=hasEv?8:6;
-  rep.events.forEach(e=>set('Event: '+e.name,xMoney(e.cents)));
+  rep.events.forEach(e=>set('Event: '+e.name+(e.time?' '+e.time:''),xMoney(e.cents)));
   rows.push([]);
   // The split table (the same rows as the table on the page, from dayReport)
   add(['Name','Start','End','Hours','Points','Share','Tips',...(hasEv?['Events','Total']:[])],[0,last,FILL.label,true]);
@@ -193,7 +193,7 @@ function dayRows(i,r){
   return rows;
 }
 
-// eventRows(r): the Events sheet - one row per person per event (event name, date, day and
+// eventRows(r): the Events sheet - one row per person per event (event name, date, day, time and
 // the event's tips repeated on each row, so the sheet can be sorted or filtered).
 // An event with nobody on it gets one row saying so.
 // Styled like the day sheets: title lime | headings red | event names light blue |
@@ -202,14 +202,14 @@ function eventRows(r){
   const {rows,add}=rowBuilder();
   add(['Events'],[0,0,FILL.title,true]);
   rows.push([]);
-  add(['Event','Date','Day','Event tips','Name','Share','Tips'],[0,6,FILL.label,true]);
+  add(['Event','Date','Day','Time','Event tips','Name','Share','Tips'],[0,7,FILL.label,true]);
   let total=0;
   st.events.forEach((ev,i)=>{const list=r.evs[i],cents=Math.round(Math.max(0,parseFloat(ev.pool)||0)*100);
-    const info=[ev.name||'Unnamed event',ev.date||'',ev.day===null?'–':DAYS[ev.day],xMoney(cents)];
-    const style=[[0,0,FILL.name],[1,5],[6,6,FILL.money]];
+    const info=[ev.name||'Unnamed event',ev.date||'',ev.day===null?'–':DAYS[ev.day],ev.s!=null&&ev.e!=null?tm(ev.s)+'–'+tm(ev.e):'–',xMoney(cents)];
+    const style=[[0,0,FILL.name],[1,6],[7,7,FILL.money]];
     if(!list.length)add([...info,'(nobody on this event)',null,xMoney(0)],...style);
     list.forEach(x=>{total+=x.cents;add([...info,x.name,xNum(1/list.length,'0.0%'),xMoney(x.cents)],...style)})});
-  add(['Total',null,null,null,null,null,xMoney(total)],[0,0,FILL.value,true],[1,5],[6,6,FILL.money]);
+  add(['Total',null,null,null,null,null,null,xMoney(total)],[0,0,FILL.value,true],[1,6],[7,7,FILL.money]);
   return rows;
 }
 
@@ -226,7 +226,7 @@ async function exportBook(sheets,name,msg){
 }
 
 // Column widths (in characters) for each kind of sheet
-const DAY_COLS=[30,14,9,13,10,14,10,10,10],WEEK_COLS=[24,...DAYS.map(()=>10),10,7,10],EV_COLS=[24,12,7,11,18,8,10];
+const DAY_COLS=[30,14,9,13,10,14,10,10,10],WEEK_COLS=[24,...DAYS.map(()=>10),10,7,10],EV_COLS=[24,12,7,13,11,18,8,10];
 
 // "Export to Excel" under the week table: the Week sheet, then one sheet per day that has
 // people or events on it, then Events (if any)

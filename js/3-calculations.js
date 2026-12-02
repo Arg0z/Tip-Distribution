@@ -161,7 +161,7 @@ function checkTotals(people){
 //           - first everyone with a valid shift, in the order they were entered
 //           - then anyone who only worked an event that day
 //           A person listed twice in the shifts gets their event tips on their first row only.
-//   events: the events held that day: [{name, cents (the event's tips)}]
+//   events: the events held that day: [{name, time (e.g. "18:00–21:00", or ''), cents (the event's tips)}]
 //   tot:    the column totals {hrs, pts, tips, ev, total}
 // }
 function dayReport(i,r){
@@ -169,7 +169,7 @@ function dayReport(i,r){
   // evCents[k] = event cents per name key, from every event held this day
   const evCents={},evNames={},events=[];
   st.events.forEach((ev,j)=>{if(ev.day!==i)return;
-    events.push({name:ev.name||'Unnamed event',cents:Math.round(Math.max(0,parseFloat(ev.pool)||0)*100)});
+    events.push({name:ev.name||'Unnamed event',time:ev.s!=null&&ev.e!=null?tm(ev.s)+'–'+tm(ev.e):'',cents:Math.round(Math.max(0,parseFloat(ev.pool)||0)*100)});
     r.evs[j].forEach(x=>{evCents[x.k]=(evCents[x.k]||0)+x.cents;evNames[x.k]=evNames[x.k]||x.name})});
   // given = name keys whose event tips are already on a row
   const rows=[],given={};

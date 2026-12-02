@@ -75,7 +75,7 @@ function update(){
     ||`<tr><td colspan="${hasDayEv?7:5}" style="color:var(--muted)">Nobody has a shift on this day yet.</td></tr>`;
   $('dayFoot').innerHTML=hasDayEv?`<tr><td>Total</td><td>${hrsTxt(rep.tot.hrs)}</td><td>${Math.round(rep.tot.pts).toLocaleString()}</td><td></td><td>${money(rep.tot.tips)}</td><td>${money(rep.tot.ev)}</td><td>${money(rep.tot.total)}</td></tr>`:'';
   $('dayEvNote').hidden=!hasDayEv;
-  $('dayEvNote').textContent=hasDayEv?'Events this day: '+rep.events.map(e=>`${e.name} (${money(e.cents)})`).join(', ')+'.':'';
+  $('dayEvNote').textContent=hasDayEv?'Events this day: '+rep.events.map(e=>`${e.name}${e.time?" "+e.time:""} (${money(e.cents)})`).join(', ')+'.':'';
 
   // ---- Events: result table and warnings on each card ----
   showEvents(evs);

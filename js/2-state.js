@@ -32,8 +32,11 @@
 //              Times are hours with a fraction for the minutes: 10.5 = 10:30, 18.75 = 18:45,
 //              24.25 = 00:15 after midnight (see tm() / fromTm() in 1-settings.js)
 //     }
+//   evClosed: true when the Events section is folded away
 //   events: [ { name, date, day = which day it was held (0 = Mon ... 6 = Sun, or null if not
-//               chosen), pool = the event's tips, staff: [ {name}, ... ] }, ... ]
+//               chosen), s / e = its time range (From / To, as hours like shift times, or null),
+//               pool = the event's tips, open = false when its card is folded,
+//               staff: [ {name, auto = true if added because their shift overlaps the event} ] } ]
 // }
 // st is stored in the browser's localStorage (under the name 'tipsplit-week-v2'), so
 // everything is still there after closing and reopening the page on the same device and
@@ -71,6 +74,8 @@ if(!Array.isArray(st.events))st.events=[];
 st.events.forEach(ev=>{delete ev.start;delete ev.end});
 // Events saved before they had a Day: take the day from their date (if they have one).
 st.events.forEach(ev=>{if(!(ev.day>=0&&ev.day<=6))ev.day=dayOfDate(ev.date)});
+// Events saved before they had a time range: no From / To yet.
+st.events.forEach(ev=>{if(typeof ev.s!=="number")ev.s=null;if(typeof ev.e!=="number")ev.e=null});
 
 // save: write st back to the browser. Called by update() after every change, so nothing
 // typed is lost. Wrapped in try/catch because some browsers (private windows, blocked

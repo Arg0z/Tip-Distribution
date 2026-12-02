@@ -127,12 +127,16 @@
 
 <!-- SECTION 3 - Events: parties, catering and so on. Each event's tips are counted
      separately from the days and split equally between the people on it.
-     The event cards are built by js/5-events.js inside <div id="events">. -->
+     The "Events" heading is a button that folds the section away (id="evBody"); next to it,
+     id="evSummary" shows how many events there are and their tips.
+     The event cards (each one can be folded too) are built by js/5-events.js inside <div id="events">. -->
 <section>
-  <h2>Events</h2>
-  <p class="hint">Tips from events are counted separately from the days and split equally between the people you add to each event. They appear in their own column in the week total.</p>
-  <div id="events"></div>
-  <div class="row" style="margin-top:12px"><button id="addEvBtn">Add event</button></div>
+  <h2><button type="button" class="fold" id="evToggle" aria-expanded="true" aria-controls="evBody"><span class="chev" aria-hidden="true">▾</span>Events <small id="evSummary"></small></button></h2>
+  <div id="evBody">
+    <p class="hint">Tips from events are counted separately from the days and split equally between the people on each event. Give an event a Day and a time (From / To) and the people working then are added automatically; you can still add or remove people by hand. Event tips appear in their own column in the week total and in that day's report.</p>
+    <div id="events"></div>
+    <div class="row" style="margin-top:12px"><button id="addEvBtn">Add event</button></div>
+  </div>
 </section>
 
 <!-- SECTION 4 - Week total: one row per person (tips per day, events, hours, total),
